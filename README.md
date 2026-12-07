@@ -1,84 +1,139 @@
 # MyGym
 
-App Android feito em Kotlin para a Parcial (Android Views com XML, navegação e Intent).
+App Android feito em Kotlin com **Jetpack Compose** para o Trabalho Final (Compose, ViewModel, corrotinas, Navigation 3 e kotlinx.serialization).
+
+**Versão do app:** 2.0 (`versionCode 2`). A versão 1.0 foi a entrega da Parcial, feita com Android Views (XML).
 
 ## Sobre o app
 
-A ideia do MyGym é juntar em um app só o treino e a alimentação. No cadastro a pessoa coloca peso, altura, idade e objetivo, e o app calcula a meta de calorias e de proteína, carboidrato e gordura do dia. Depois é só ir registrando o que comeu em cada refeição e os treinos feitos.
+A ideia do MyGym é juntar em um app só o treino e a alimentação. No cadastro a pessoa coloca peso, altura, idade e objetivo, e o app calcula a meta de calorias e de proteína, carboidrato e gordura do dia. Depois é só ir registrando o que comeu em cada refeição, a água e os treinos feitos.
 
-O app tem 3 telas:
+O app tem **uma única Activity** (`MainActivity`) e 4 telas feitas em Compose, ligadas pelo **Navigation 3**:
 
-1. **Login** – entrar ou criar conta (a meta diária aparece enquanto você preenche o cadastro).
-2. **Diário** – tela principal. Tem o filtro da semana com um gráfico, o resumo de calorias e macros do dia, água, as refeições (café, almoço, lanche e jantar), o botão de finalizar o dia e a lista de treinos.
-3. **Detalhe do treino** – abre ao tocar em um treino. Dá para marcar os exercícios feitos, adicionar exercício e finalizar o treino.
+1. **Login**: entrar ou criar conta. A meta diária aparece enquanto você preenche o cadastro.
+2. **Diário** (tela principal): os dias da semana, o resumo da semana com gráfico, o resumo de calorias e macros do dia, a água, as refeições (café, almoço, lanche e jantar), o botão de finalizar o dia e a lista de treinos.
+3. **Detalhe do treino**: abre ao tocar em um treino. Dá para marcar os exercícios feitos, adicionar exercício e finalizar o treino.
+4. **Adicionar alimento**: abre pelo **+** de uma refeição. Dá para buscar no catálogo (Tabela TACO), escolher a quantidade e ver os macros da porção calculados na hora, ou cadastrar um alimento novo.
 
-Adicionar alimento, cadastrar alimento novo e criar treino abrem em janelas dentro dessas telas.
+Criar treino, adicionar exercício, cadastrar alimento e finalizar o dia abrem em janelas (diálogos do Compose) dentro dessas telas.
 
 ## Conta de teste
 
-Na primeira vez que o app abre ele cria uma conta com alguns dias de exemplo:
+Na primeira vez que o app abre, ele cria em segundo plano uma conta com alguns dias de exemplo:
 
 - E-mail: `gustavo@mygym.com`
 - Senha: `mygym123`
 
-Na tela de login tem o botão "Preencher com a conta demo". Também dá para criar uma conta nova.
+Na tela de login tem o botão **"Preencher com a conta demo"**. Também dá para criar uma conta nova.
+
+Essa conta existe só dentro do app, no próprio celular/emulador. Não é senha de nenhum serviço.
 
 ## Como rodar
+
+### Pré-requisitos
+
+| O que | Versão |
+|---|---|
+| Android Studio | **Otter (2025.2) ou mais novo**. Testei no Android Studio Rabbit 2 (2026.2.2) |
+| Android SDK | **36** (o Android Studio oferece para instalar, se faltar) |
+| Emulador ou celular | Android **8.0 (API 26)** ou mais novo. Testei num emulador Pixel com Android 16 (API 36) |
+| Java | 21. **Não precisa instalar**: o Gradle baixa sozinho na primeira compilação |
+| Internet | Só na primeira vez, para baixar as dependências |
+
+Versões usadas no build: Gradle 8.14.3, Android Gradle Plugin 8.13.0, Kotlin 2.2.21, Compose BOM 2025.11.00, Navigation 3 1.0.0, Lifecycle 2.10.0 e kotlinx.serialization 1.9.0.
+
+O projeto **não usa API externa, chave de API nem senha de serviço**, então não precisa criar `secrets.properties` nem nenhum arquivo de configuração. É só clonar e rodar.
+
+### Passo a passo
 
 1. Clonar o repositório:
    ```bash
    git clone https://github.com/gustavofran-Bento/MyGym.git
    ```
 2. Abrir a pasta `MyGym` no Android Studio (**File → Open**).
-3. Esperar o Gradle Sync terminar. Na primeira vez demora alguns minutos porque ele baixa as dependências e, se precisar, o Java 21 que o projeto usa para compilar.
-4. Se o Android Studio pedir para instalar o **Android SDK 34**, aceitar.
-5. Escolher um emulador (Android 8.0 ou mais novo) e clicar em **Run ▶**.
+3. Esperar o Gradle Sync terminar. Na primeira vez demora alguns minutos porque ele baixa as dependências e o Java 21.
+4. Se o Android Studio pedir para instalar o **Android SDK 36**, aceitar.
+5. Escolher um emulador (Android 8.0 ou mais novo), conferir se ao lado do botão **Run ▶** está selecionada a configuração **`app`** e clicar em **Run ▶**.
 
-O projeto foi configurado com versões que abrem tanto em Android Studios mais antigos (a partir do Hedgehog, 2023) quanto nos mais novos. Precisa de internet na primeira vez.
+Se o Android Studio sugerir atualizar o Android Gradle Plugin ("AGP Upgrade Assistant"), **não é preciso**: o projeto foi testado com as versões acima.
 
-Também dá para compilar pelo terminal:
+### Pelo terminal (opcional)
+
+O jeito mais simples é pelo Android Studio, que já traz o Java e configura o SDK sozinho. Para compilar pelo terminal também precisa de:
+
+- um **Java 17 ou mais novo** instalado (só para iniciar o Gradle; o Java 21 do build ele baixa sozinho);
+- o caminho do Android SDK: abrir o projeto uma vez no Android Studio (ele cria o arquivo `local.properties`) **ou** definir a variável de ambiente `ANDROID_HOME`.
+
+Na pasta do projeto:
 ```bash
-./gradlew assembleDebug        # gera o APK
+./gradlew assembleDebug        # gera o APK em app/build/outputs/apk/debug
 ./gradlew testDebugUnitTest    # roda os testes
 ```
+(No Windows: `gradlew.bat assembleDebug`.)
+
+O `local.properties` é gerado em cada computador e **não vai para o GitHub** (está no `.gitignore`).
+
+## Roteiro rápido para testar
+
+1. Na tela de login, tocar em **"Preencher com a conta demo"** e depois em **Entrar**.
+2. No Diário, tocar nos dias da semana e nas setas para ver outras semanas. A semana passada não tem registros e mostra a mensagem de lista vazia.
+3. Em uma refeição, tocar no **+**, buscar um alimento (ex.: "ovo"), escolher a quantidade e tocar em **Adicionar**.
+4. Remover um alimento pela lixeira e tocar em **Desfazer** na mensagem que aparece embaixo.
+5. Abrir o **Treino A**, marcar alguns exercícios e tocar em **Finalizar**.
+6. Criar um **Novo treino** (ele abre vazio) e adicionar um exercício.
+7. Tocar em **Finalizar o dia** para ver o resultado das metas.
+8. Sair pelo ícone no canto de cima e criar uma conta nova em **Criar conta**.
+
+## Requisitos do Trabalho Final
+
+| Requisito | Como fiz |
+|---|---|
+| 3 telas ou mais, só em Compose, sem layouts XML | 4 telas: `LoginScreen`, `DiaryScreen`, `WorkoutDetailScreen` e `AddFoodScreen`. O projeto não tem a pasta `res/layout` |
+| `LazyColumn` / `LazyRow` | O Diário é uma `LazyColumn` e os dias da semana são uma `LazyRow`. As listas de exercícios e de alimentos também são `LazyColumn` |
+| `ViewModel` | Cada tela tem o seu (`LoginViewModel`, `DiaryViewModel`, `WorkoutDetailViewModel` e `AddFoodViewModel`). O estado fica num `StateFlow` e a tela só chama as funções do ViewModel |
+| Operação assíncrona com corrotinas | Os repositórios usam funções `suspend`. Ler e salvar roda em `Dispatchers.IO`, o hash da senha (PBKDF2, que é pesado) em `Dispatchers.Default`, a busca de alimentos espera você parar de digitar e cancela a busca anterior, e a conta demo é criada em segundo plano |
+| Feedback para cada estado | `UiState` com **Carregando**, **Vazio**, **Sucesso** e **Erro** (com botão "Tentar novamente"). Os botões mostram carregamento enquanto salvam, e os campos mostram o erro embaixo |
+| Navigation 3 em uma única Activity | `MainActivity` + `navigation/MyGymApp.kt` (`NavDisplay` e `rememberNavBackStack`). As telas são chaves `NavKey` em `navigation/NavKeys.kt` (o detalhe do treino recebe o id e o nome do treino) |
+| Tratar `String?` e `Int?` | Erros dos formulários são `String?` (null = campo válido), `Exercise.notes: String?`, `WorkoutData.workoutIdFor(): Int?` (null = dia de descanso), `Validators.parseNumber(): Double?`, `currentUser(): User?` e `closingFor(): DayClosing?`. Tudo tratado com `?.`, `?:`, `let` e `takeIf`, sem nenhum `!!` |
+| `kotlinx.serialization` | Tudo o que o app salva (contas, diário, água, fechamentos, alimentos e treinos) é convertido para JSON e lido de volta com kotlinx.serialization (`data/local/LocalStorage.kt` e os modelos com `@Serializable`). Para as datas criei serializadores próprios (`JavaTimeSerializers.kt`). As chaves de navegação também são `@Serializable` |
+| Dados sensíveis fora do GitHub | Não tem chave nem senha de serviço no projeto. `local.properties`, `secrets.properties`, `.env` e keystores estão no `.gitignore` |
+| Dados sensíveis fora dos logs | O app não escreve nada no Logcat (não tem `Log.*` nem `println`). As mensagens de erro são genéricas e o `toString()` do estado do login não mostra a senha |
 
 ## Bibliotecas usadas
 
 | Biblioteca | Para que usei |
 |---|---|
-| androidx.core (core-ktx) | Funções de apoio do Kotlin para Android |
-| androidx.appcompat | Base das Activities (`AppCompatActivity`) |
-| Material Components | Cards, botões, campos de texto, barras de progresso, janelas e o painel de baixo |
-| androidx.recyclerview | Listas de alimentos, treinos e exercícios |
-| androidx.fragment | Fragment do resumo do dia |
+| Jetpack Compose (BOM) + Material 3 | Toda a interface |
+| Navigation 3 (`navigation3-runtime` e `navigation3-ui`) | Navegação entre as telas |
+| Lifecycle ViewModel (`viewmodel-compose` e `viewmodel-navigation3`) | ViewModels, um para cada tela da pilha |
+| kotlinx.serialization (JSON) | Salvar e ler os dados; chaves de navegação |
+| kotlinx.coroutines | Operações assíncronas |
+| androidx.core e activity-compose | Base da Activity e funções de apoio |
 | JUnit | Testes |
-
-Não usei nenhuma API externa nem chave/senha de serviço.
 
 ## Como o código está organizado
 
 ```
 app/src/main/java/com/gustavobento/mygym/
-├── model/       data classes (User, Food, Macros, DiaryEntry, Workout...)
-├── data/        onde os dados são salvos e os dados de exemplo (mocks)
-├── di/          AppContainer, que cria os repositórios
-├── util/        cálculos (metas, macros, IMC), validações e hash da senha
-└── ui/          as telas: auth (Tela 1), diary (Tela 2), workout (Tela 3) e food
+├── MainActivity.kt   a única Activity
+├── navigation/       as telas (NavKeys) e o NavDisplay (MyGymApp)
+├── model/            data classes @Serializable (User, Food, Macros, DiaryEntry, Workout...)
+├── data/             LocalStorage (JSON), repositórios e dados de exemplo (mocks)
+├── di/               AppContainer, que cria os repositórios
+├── util/             cálculos (metas, macros, IMC), validações e hash da senha
+└── ui/               telas e ViewModels: auth, diary, workout, food, componentes, estado e tema
 ```
 
-Os layouts ficam em `app/src/main/res/layout`.
-
 Algumas decisões:
-- Usei **ViewBinding** em todas as telas (não tem `findViewById`).
-- A navegação da Tela 2 para a Tela 3 é por **Intent explícita**, passando o id e o nome do treino.
-- O resumo do dia é um **Fragment**.
-- Os dados de exemplo (alimentos da Tabela TACO, treinos e conta demo) ficam em `data/mock`. O que o usuário registra é salvo no próprio celular com SharedPreferences, para não perder ao fechar o app.
-- A senha não é salva: guardo só um hash dela.
+- Toda a interface é Compose. Os únicos XML que sobraram são os que todo app Android precisa: o `AndroidManifest.xml`, os ícones (vetores), o nome do app e a cor de fundo da janela.
+- A navegação é uma pilha de chaves: abrir uma tela é adicionar a chave e voltar é tirar a última. Ao entrar, a pilha é trocada pelo Diário, então "voltar" não volta para o login.
+- O que o usuário registra é salvo no próprio celular (SharedPreferences, em JSON), para não perder ao fechar o app.
+- A senha não é salva: guardo só um hash dela (PBKDF2 com salt aleatório).
 - As metas são calculadas pela fórmula de Mifflin-St Jeor. As calorias de um alimento novo são proteína × 4 + carboidrato × 4 + gordura × 9.
 
 ## Testes
 
-Tem 35 testes de unidade em `app/src/test` (cálculo das metas, validações, senha, finalizar o dia etc.).
+São 39 testes de unidade em `app/src/test`: cálculo das metas, validações, senha, finalizar o dia, catálogo de alimentos e a conversão para JSON com kotlinx.serialization.
 
 ## Autor
 

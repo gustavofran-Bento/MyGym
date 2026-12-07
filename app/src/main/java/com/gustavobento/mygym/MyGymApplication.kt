@@ -19,6 +19,6 @@ class MyGymApplication : Application() {
     }
 }
 
-/** Atalho: `appContainer` dentro de qualquer Activity ou Fragment (via context). */
+/** Atalho: `context.appContainer` pega os repositórios de qualquer lugar que tenha um Context. */
 val Context.appContainer: AppContainer
     get() = (applicationContext as MyGymApplication).container

@@ -25,7 +25,7 @@ object DemoData {
     const val DEMO_PASSWORD = "mygym123"
     private const val KEY_CREATED = "demo_criado"
 
-    fun createIfNeeded(
+    suspend fun createIfNeeded(
         storage: LocalStorage,
         authRepository: AuthRepository,
         diaryRepository: DiaryRepository,
