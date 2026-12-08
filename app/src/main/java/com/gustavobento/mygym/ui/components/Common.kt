@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -32,10 +33,11 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.foundation.text.KeyboardOptions
+import com.gustavobento.mygym.R
 import com.gustavobento.mygym.ui.theme.MgColors
 
 /** Card padrão do app: fundo escuro, borda fina e cantos arredondados. */
@@ -150,8 +152,7 @@ fun MgTextField(
     singleLine: Boolean = true,
     leadingIcon: @Composable (() -> Unit)? = null,
     trailingIcon: @Composable (() -> Unit)? = null,
-    visualTransformation: androidx.compose.ui.text.input.VisualTransformation =
-        androidx.compose.ui.text.input.VisualTransformation.None,
+    visualTransformation: VisualTransformation = VisualTransformation.None,
     enabled: Boolean = true,
 ) {
     // O texto de apoio mostra o erro quando existe; senão a dica (também opcional).
@@ -210,7 +211,7 @@ fun ErrorState(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         MgIcon(
-            icon = com.gustavobento.mygym.R.drawable.ic_error_outline,
+            icon = R.drawable.ic_error_outline,
             contentDescription = null,
             tint = MgColors.Error,
             modifier = Modifier.size(48.dp),

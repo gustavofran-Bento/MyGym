@@ -17,10 +17,10 @@ class FormattersAndDatesTest {
 
     @Test
     fun `datas relativas`() {
-        val hoje = LocalDate.of(2026, 9, 27)
-        assertEquals("Hoje", Formatters.relativeDate(hoje, hoje))
-        assertEquals("Ontem", Formatters.relativeDate(hoje.minusDays(1), hoje))
-        assertEquals("Domingo, 27 de setembro", Formatters.fullDate(hoje))
+        val today = LocalDate.of(2026, 9, 27)
+        assertEquals("Hoje", Formatters.relativeDate(today, today))
+        assertEquals("Ontem", Formatters.relativeDate(today.minusDays(1), today))
+        assertEquals("Domingo, 27 de setembro", Formatters.fullDate(today))
     }
 
     @Test
@@ -31,11 +31,11 @@ class FormattersAndDatesTest {
 
     @Test
     fun `semana comeca na segunda-feira`() {
-        val domingo = LocalDate.of(2026, 9, 27)
-        val segunda = DateUtils.startOfWeek(domingo)
-        assertEquals(LocalDate.of(2026, 9, 21), segunda)
-        assertEquals(DayOfWeek.MONDAY, segunda.dayOfWeek)
-        assertEquals(segunda, DateUtils.startOfWeek(segunda))
-        assertEquals(7, DateUtils.daysOfWeek(segunda).size)
+        val sunday = LocalDate.of(2026, 9, 27)
+        val monday = DateUtils.startOfWeek(sunday)
+        assertEquals(LocalDate.of(2026, 9, 21), monday)
+        assertEquals(DayOfWeek.MONDAY, monday.dayOfWeek)
+        assertEquals(monday, DateUtils.startOfWeek(monday))
+        assertEquals(7, DateUtils.daysOfWeek(monday).size)
     }
 }

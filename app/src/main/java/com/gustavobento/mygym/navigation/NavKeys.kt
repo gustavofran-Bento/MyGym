@@ -22,9 +22,9 @@ data object LoginKey : NavKey
 @Serializable
 data object DiaryKey : NavKey
 
-/** TELA 3 — Detalhe de um treino. Leva o id e o nome do treino como argumentos. */
+/** TELA 3 — Detalhe de um treino. Leva só o id: a tela busca o resto no repositório. */
 @Serializable
-data class WorkoutDetailKey(val workoutId: Int, val workoutName: String) : NavKey
+data class WorkoutDetailKey(val workoutId: Int) : NavKey
 
 /** TELA 4 — Adicionar alimento a uma refeição de um dia (data em epochDay). */
 @Serializable

@@ -351,7 +351,7 @@ class DiaryViewModel(private val container: AppContainer) : ViewModel() {
     companion object {
         /** "Na meta" = entre 90% e 110% das calorias planejadas. */
         fun isOnGoal(calories: Double, goal: Double): Boolean {
-            return calories >= goal * 0.9 && calories <= goal * 1.1
+            return calories in goal * 0.9..goal * 1.1
         }
     }
 }

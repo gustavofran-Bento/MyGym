@@ -51,19 +51,19 @@ object Validators {
     fun validateAge(text: String): String? {
         val age = parseNumber(text) ?: return "Informe sua idade"
         if (age % 1.0 != 0.0) return "Use um número inteiro"
-        if (age < 12 || age > 100) return "Idade entre 12 e 100 anos"
+        if (age !in 12.0..100.0) return "Idade entre 12 e 100 anos"
         return null
     }
 
     fun validateWeight(text: String): String? {
         val weight = parseNumber(text) ?: return "Informe seu peso"
-        if (weight < 30 || weight > 300) return "Peso entre 30 e 300 kg"
+        if (weight !in 30.0..300.0) return "Peso entre 30 e 300 kg"
         return null
     }
 
     fun validateHeight(text: String): String? {
         val height = parseNumber(text) ?: return "Informe sua altura"
-        if (height < 100 || height > 250) return "Altura entre 100 e 250 cm"
+        if (height !in 100.0..250.0) return "Altura entre 100 e 250 cm"
         return null
     }
 
@@ -109,7 +109,7 @@ object Validators {
     fun validateWholeNumber(text: String, min: Int, max: Int): String? {
         val value = parseNumber(text) ?: return "Obrigatório"
         if (value % 1.0 != 0.0) return "Use número inteiro"
-        if (value < min || value > max) return "Entre $min e $max"
+        if (value !in min.toDouble()..max.toDouble()) return "Entre $min e $max"
         return null
     }
 

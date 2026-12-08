@@ -12,8 +12,8 @@ import kotlinx.serialization.json.Json
 /**
  * Armazenamento local do app (arquivo privado do SharedPreferences).
  *
- * Os dados são objetos Kotlin convertidos para texto JSON com o
- * kotlinx.serialization:
+ * Os dados são convertidos para texto JSON com o kotlinx.serialization
+ * (os modelos do JSON ficam em JsonModels.kt):
  *  - [write] SERIALIZA (objeto → JSON) e salva;
  *  - [read] lê e DESSERIALIZA (JSON → objeto).
  *
@@ -39,7 +39,7 @@ class LocalStorage(
 
     suspend fun <T> write(key: String, serializer: KSerializer<T>, value: T) = withContext(ioDispatcher) {
         val text = json.encodeToString(serializer, value)
-        prefs.edit(commit = true) { putString(key, text) }
+        prefs.edit { putString(key, text) }
     }
 
     suspend fun readBoolean(key: String): Boolean = withContext(ioDispatcher) {
@@ -47,18 +47,18 @@ class LocalStorage(
     }
 
     suspend fun saveBoolean(key: String, value: Boolean) = withContext(ioDispatcher) {
-        prefs.edit(commit = true) { putBoolean(key, value) }
+        prefs.edit { putBoolean(key, value) }
     }
 
     /** Leitura rápida e síncrona (só uma string): usada para saber a tela inicial. */
     fun readStringNow(key: String): String? = prefs.getString(key, null)
 
     suspend fun saveString(key: String, value: String) = withContext(ioDispatcher) {
-        prefs.edit(commit = true) { putString(key, value) }
+        prefs.edit { putString(key, value) }
     }
 
     suspend fun remove(key: String) = withContext(ioDispatcher) {
-        prefs.edit(commit = true) { remove(key) }
+        prefs.edit { remove(key) }
     }
 
     companion object {

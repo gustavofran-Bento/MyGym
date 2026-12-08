@@ -1,6 +1,7 @@
 package com.gustavobento.mygym.util
 
 import java.security.SecureRandom
+import java.util.Locale
 import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.PBEKeySpec
 
@@ -37,7 +38,7 @@ object PasswordHasher {
     }
 
     private fun toHex(bytes: ByteArray): String {
-        return bytes.joinToString("") { "%02x".format(it) }
+        return bytes.joinToString("") { "%02x".format(Locale.ROOT, it) }
     }
 
     private fun fromHex(hex: String): ByteArray {

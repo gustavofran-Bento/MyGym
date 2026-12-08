@@ -12,6 +12,7 @@ import com.gustavobento.mygym.model.WorkoutLog
 import com.gustavobento.mygym.util.NutritionCalculator
 import java.time.LocalDate
 import java.util.UUID
+import kotlin.math.round
 
 /**
  * Cria, apenas na primeira vez que o app é aberto, uma conta de demonstração
@@ -84,7 +85,7 @@ object DemoData {
         val entries = mutableListOf<DiaryEntry>()
         for (item in items) {
             val food = FoodCatalog.foods.find { it.id == "taco_${item.first}" } ?: continue
-            val grams = Math.round(item.second).toDouble()
+            val grams = round(item.second)
             entries.add(
                 DiaryEntry(
                     id = UUID.randomUUID().toString(),

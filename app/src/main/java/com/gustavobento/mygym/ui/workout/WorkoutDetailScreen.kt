@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.seconds
 import com.gustavobento.mygym.R
 import com.gustavobento.mygym.model.Exercise
 import com.gustavobento.mygym.model.Workout
@@ -74,7 +75,6 @@ import com.gustavobento.mygym.util.Formatters
 @Composable
 fun WorkoutDetailScreen(
     workoutId: Int,
-    workoutName: String?,
     onBack: () -> Unit,
     onFinished: (message: String) -> Unit,
     viewModel: WorkoutDetailViewModel = appViewModel { WorkoutDetailViewModel(it, workoutId) },
@@ -82,6 +82,7 @@ fun WorkoutDetailScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val completedIds by viewModel.completedIds.collectAsStateWithLifecycle()
     val isSaving by viewModel.isSaving.collectAsStateWithLifecycle()
+    val workoutName by viewModel.title.collectAsStateWithLifecycle()
 
     var showAddExercise by rememberSaveable { mutableStateOf(false) }
     var inlineMessage by remember { mutableStateOf<String?>(null) }
@@ -90,7 +91,7 @@ fun WorkoutDetailScreen(
     // A mensagem some sozinha depois de alguns segundos
     LaunchedEffect(inlineMessage) {
         if (inlineMessage != null) {
-            delay(3_000)
+            delay(3.seconds)
             inlineMessage = null
         }
     }
@@ -104,7 +105,7 @@ fun WorkoutDetailScreen(
         }
     }
 
-    // Título vem da navegação. Se vier nulo/vazio, usamos um texto padrão.
+    // O nome é String?: enquanto o treino não carrega (ou se não existir), mostra "Treino"
     val title = workoutName?.takeIf { it.isNotBlank() } ?: "Treino"
     val workout: Workout? = (state as? UiState.Success)?.data
     val done = completedIds.size

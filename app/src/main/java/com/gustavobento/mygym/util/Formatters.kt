@@ -6,6 +6,7 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
+import kotlin.math.roundToLong
 
 /** Formatação no padrão brasileiro: 1.420 · 22,5 · Domingo, 27 de setembro. */
 object Formatters {
@@ -25,7 +26,7 @@ object Formatters {
     fun integer(value: Double): String {
         if (value.isNaN() || value.isInfinite()) return "0"
         val format = NumberFormat.getIntegerInstance(BRAZIL)
-        return format.format(Math.round(value))
+        return format.format(value.roundToLong())
     }
 
     /** "Domingo, 27 de setembro" */

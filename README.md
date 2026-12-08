@@ -40,7 +40,7 @@ Essa conta existe só dentro do app, no próprio celular/emulador. Não é senha
 | Java | 21. **Não precisa instalar**: o Gradle baixa sozinho na primeira compilação |
 | Internet | Só na primeira vez, para baixar as dependências |
 
-Versões usadas no build: Gradle 8.14.3, Android Gradle Plugin 8.13.0, Kotlin 2.2.21, Compose BOM 2025.11.00, Navigation 3 1.0.0, Lifecycle 2.10.0 e kotlinx.serialization 1.9.0.
+Versões usadas no build: Gradle 8.14.8, Android Gradle Plugin 8.13.0, Kotlin 2.2.21, Compose BOM 2025.11.00, Navigation 3 1.0.0, Lifecycle 2.10.0 e kotlinx.serialization 1.9.0.
 
 O projeto **não usa API externa, chave de API nem senha de serviço**, então não precisa criar `secrets.properties` nem nenhum arquivo de configuração. É só clonar e rodar.
 
@@ -93,11 +93,20 @@ O `local.properties` é gerado em cada computador e **não vai para o GitHub** (
 | `ViewModel` | Cada tela tem o seu (`LoginViewModel`, `DiaryViewModel`, `WorkoutDetailViewModel` e `AddFoodViewModel`). O estado fica num `StateFlow` e a tela só chama as funções do ViewModel |
 | Operação assíncrona com corrotinas | Os repositórios usam funções `suspend`. Ler e salvar roda em `Dispatchers.IO`, o hash da senha (PBKDF2, que é pesado) em `Dispatchers.Default`, a busca de alimentos espera você parar de digitar e cancela a busca anterior, e a conta demo é criada em segundo plano |
 | Feedback para cada estado | `UiState` com **Carregando**, **Vazio**, **Sucesso** e **Erro** (com botão "Tentar novamente"). Os botões mostram carregamento enquanto salvam, e os campos mostram o erro embaixo |
-| Navigation 3 em uma única Activity | `MainActivity` + `navigation/MyGymApp.kt` (`NavDisplay` e `rememberNavBackStack`). As telas são chaves `NavKey` em `navigation/NavKeys.kt` (o detalhe do treino recebe o id e o nome do treino) |
+| Navigation 3 em uma única Activity | `MainActivity` + `navigation/MyGymApp.kt` (`NavDisplay` e `rememberNavBackStack`). As telas são chaves `NavKey` em `navigation/NavKeys.kt` (o detalhe do treino recebe só o id do treino) |
 | Tratar `String?` e `Int?` | Erros dos formulários são `String?` (null = campo válido), `Exercise.notes: String?`, `WorkoutData.workoutIdFor(): Int?` (null = dia de descanso), `Validators.parseNumber(): Double?`, `currentUser(): User?` e `closingFor(): DayClosing?`. Tudo tratado com `?.`, `?:`, `let` e `takeIf`, sem nenhum `!!` |
-| `kotlinx.serialization` | Tudo o que o app salva (contas, diário, água, fechamentos, alimentos e treinos) é convertido para JSON e lido de volta com kotlinx.serialization (`data/local/LocalStorage.kt` e os modelos com `@Serializable`). Para as datas criei serializadores próprios (`JavaTimeSerializers.kt`). As chaves de navegação também são `@Serializable` |
+| `kotlinx.serialization` | Tudo o que o app salva (contas, diário, água, fechamentos, alimentos e treinos) é convertido para JSON e lido de volta com kotlinx.serialization. Os modelos `@Serializable` ficam na camada de dados (`data/local/JsonModels.kt`) e o `LocalStorage.kt` faz a leitura e a gravação. As chaves de navegação também são `@Serializable` |
 | Dados sensíveis fora do GitHub | Não tem chave nem senha de serviço no projeto. `local.properties`, `secrets.properties`, `.env` e keystores estão no `.gitignore` |
 | Dados sensíveis fora dos logs | O app não escreve nada no Logcat (não tem `Log.*` nem `println`). As mensagens de erro são genéricas e o `toString()` do estado do login não mostra a senha |
+
+## Boas práticas
+
+| O que | Como fiz |
+|---|---|
+| Nomenclatura | Código em inglês e em camelCase (variáveis, funções e classes), sem misturar com português. Os arquivos de `res` estão em snake_case (`ic_add.xml`, `data_extraction_rules.xml`...). Só os textos que aparecem na tela e os comentários estão em português |
+| Camadas separadas | Os modelos do domínio (`model/`) não dependem de nada do Android nem do JSON. O JSON fica só na camada de dados (`data/local/JsonModels.kt`), com funções `toJson()` e `toModel()` para converter. As telas só falam com o ViewModel, e o ViewModel com os repositórios |
+| Passar o mínimo de dados entre as telas | A tela de detalhe recebe só o **id** do treino e a de adicionar alimento recebe só a **data** e a **refeição**. Cada tela busca o resto no repositório |
+| Avisos do Android Studio | Rodei o **Code → Inspect Code** no projeto inteiro: **0 erros e 0 avisos de código**. Os únicos avisos que aparecem são de "existe versão mais nova" das bibliotecas e do Android Gradle Plugin: mantive versões estáveis e testadas de propósito, porque as mais novas exigem o Android Studio mais recente e o projeto poderia não abrir em versões um pouco mais antigas |
 
 ## Bibliotecas usadas
 
@@ -117,8 +126,8 @@ O `local.properties` é gerado em cada computador e **não vai para o GitHub** (
 app/src/main/java/com/gustavobento/mygym/
 ├── MainActivity.kt   a única Activity
 ├── navigation/       as telas (NavKeys) e o NavDisplay (MyGymApp)
-├── model/            data classes @Serializable (User, Food, Macros, DiaryEntry, Workout...)
-├── data/             LocalStorage (JSON), repositórios e dados de exemplo (mocks)
+├── model/            data classes do domínio (User, Food, Macros, DiaryEntry, Workout...)
+├── data/             LocalStorage e JsonModels (JSON), repositórios e dados de exemplo (mocks)
 ├── di/               AppContainer, que cria os repositórios
 ├── util/             cálculos (metas, macros, IMC), validações e hash da senha
 └── ui/               telas e ViewModels: auth, diary, workout, food, componentes, estado e tema

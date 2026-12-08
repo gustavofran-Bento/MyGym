@@ -9,14 +9,14 @@ class ValidatorsTest {
 
     @Test
     fun `numero aceita virgula e ponto`() {
-        assertEquals(22.5, Validators.parseNumber("22,5")!!, 0.001)
-        assertEquals(22.5, Validators.parseNumber(" 22.5 ")!!, 0.001)
+        assertEquals(22.5, Validators.parseNumber("22,5"))
+        assertEquals(22.5, Validators.parseNumber(" 22.5 "))
         assertNull(Validators.parseNumber(""))
         assertNull(Validators.parseNumber("abc"))
     }
 
     @Test
-    fun `email`() {
+    fun `email valido e invalido`() {
         assertNull(Validators.validateEmail("ana@email.com"))
         assertNotNull(Validators.validateEmail(""))
         assertNotNull(Validators.validateEmail("ana@"))

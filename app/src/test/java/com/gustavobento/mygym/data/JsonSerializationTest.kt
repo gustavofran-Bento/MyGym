@@ -1,6 +1,12 @@
 package com.gustavobento.mygym.data
 
+import com.gustavobento.mygym.data.local.DayClosingJson
+import com.gustavobento.mygym.data.local.DiaryEntryJson
 import com.gustavobento.mygym.data.local.LocalStorage
+import com.gustavobento.mygym.data.local.MacrosJson
+import com.gustavobento.mygym.data.local.WorkoutJson
+import com.gustavobento.mygym.data.local.toJson
+import com.gustavobento.mygym.data.local.toModel
 import com.gustavobento.mygym.model.DayClosing
 import com.gustavobento.mygym.model.DayResult
 import com.gustavobento.mygym.model.DiaryEntry
@@ -9,8 +15,6 @@ import com.gustavobento.mygym.model.Macros
 import com.gustavobento.mygym.model.MealType
 import com.gustavobento.mygym.model.Workout
 import kotlinx.serialization.builtins.ListSerializer
-import kotlinx.serialization.builtins.MapSerializer
-import kotlinx.serialization.builtins.serializer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -18,7 +22,7 @@ import org.junit.Test
 import java.time.LocalDate
 import java.time.LocalTime
 
-/** Testes da conversão objeto ↔ JSON feita com kotlinx.serialization. */
+/** Testes da conversão modelo ↔ JSON feita com kotlinx.serialization. */
 class JsonSerializationTest {
 
     private val json = LocalStorage.json
@@ -34,11 +38,11 @@ class JsonSerializationTest {
             macros = Macros(192.0, 3.75, 42.15, 0.3),
         )
 
-        val text = json.encodeToString(DiaryEntry.serializer(), entry)
+        val text = json.encodeToString(DiaryEntryJson.serializer(), entry.toJson())
 
         assertTrue(text.contains("\"date\":\"2026-12-06\""))
         assertTrue(text.contains("\"mealType\":\"LUNCH\""))
-        assertEquals(entry, json.decodeFromString(DiaryEntry.serializer(), text))
+        assertEquals(entry, json.decodeFromString(DiaryEntryJson.serializer(), text).toModel())
     }
 
     @Test
@@ -52,9 +56,10 @@ class JsonSerializationTest {
                 ),
             ),
         )
-        val serializer = ListSerializer(Workout.serializer())
+        val serializer = ListSerializer(WorkoutJson.serializer())
 
-        val restored = json.decodeFromString(serializer, json.encodeToString(serializer, workouts))
+        val text = json.encodeToString(serializer, workouts.map { it.toJson() })
+        val restored = json.decodeFromString(serializer, text).map { it.toModel() }
 
         assertNull(restored[0].exercises[0].notes)
         assertEquals("Controle a descida", restored[0].exercises[1].notes)
@@ -74,19 +79,18 @@ class JsonSerializationTest {
             totalGoals = 4,
             result = DayResult.ALL_GOALS_MET,
         )
-        val serializer = MapSerializer(String.serializer(), DayClosing.serializer())
-        val map = mapOf(closing.date.toString() to closing)
 
-        val restored = json.decodeFromString(serializer, json.encodeToString(serializer, map))
+        val text = json.encodeToString(DayClosingJson.serializer(), closing.toJson())
 
-        assertEquals(closing, restored["2026-12-05"])
+        assertTrue(text.contains("\"finishedAt\":\"22:30\""))
+        assertEquals(closing, json.decodeFromString(DayClosingJson.serializer(), text).toModel())
     }
 
     @Test
     fun `campos desconhecidos no JSON sao ignorados sem quebrar a leitura`() {
         val text = """{"calories":100.0,"protein":10.0,"carbs":5.0,"fat":2.0,"campoNovo":"x"}"""
 
-        val macros = json.decodeFromString(Macros.serializer(), text)
+        val macros = json.decodeFromString(MacrosJson.serializer(), text).toModel()
 
         assertEquals(Macros(100.0, 10.0, 5.0, 2.0), macros)
     }

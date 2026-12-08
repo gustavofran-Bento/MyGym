@@ -1,14 +1,11 @@
 package com.gustavobento.mygym.model
 
-import kotlinx.serialization.Serializable
-
 /**
  * Calorias e macronutrientes. É usado para:
  * - o que um alimento tem em 100 g;
  * - o que foi consumido em uma refeição ou no dia;
  * - as metas diárias do usuário.
  */
-@Serializable
 data class Macros(
     val calories: Double,
     val protein: Double,

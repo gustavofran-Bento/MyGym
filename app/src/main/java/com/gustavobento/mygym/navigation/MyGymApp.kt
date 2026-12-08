@@ -69,7 +69,7 @@ fun MyGymApp(startKey: NavKey) {
                     DiaryScreen(
                         messenger = messenger,
                         onOpenWorkout = { workout ->
-                            backStack.add(WorkoutDetailKey(workout.id, workout.name))
+                            backStack.add(WorkoutDetailKey(workout.id))
                         },
                         onAddFood = { date, mealType ->
                             backStack.add(AddFoodKey(date.toEpochDay(), mealType))
@@ -80,7 +80,6 @@ fun MyGymApp(startKey: NavKey) {
                 entry<WorkoutDetailKey> { key ->
                     WorkoutDetailScreen(
                         workoutId = key.workoutId,
-                        workoutName = key.workoutName,
                         onBack = { goBack() },
                         onFinished = { message ->
                             goBack()

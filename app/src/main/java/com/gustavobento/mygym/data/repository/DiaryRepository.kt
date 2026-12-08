@@ -1,6 +1,10 @@
 package com.gustavobento.mygym.data.repository
 
+import com.gustavobento.mygym.data.local.DayClosingJson
+import com.gustavobento.mygym.data.local.DiaryEntryJson
 import com.gustavobento.mygym.data.local.LocalStorage
+import com.gustavobento.mygym.data.local.toJson
+import com.gustavobento.mygym.data.local.toModel
 import com.gustavobento.mygym.model.DayClosing
 import com.gustavobento.mygym.model.DiaryEntry
 import com.gustavobento.mygym.model.Food
@@ -20,9 +24,9 @@ import java.util.UUID
  */
 class DiaryRepository(private val storage: LocalStorage) {
 
-    private val entriesSerializer = ListSerializer(DiaryEntry.serializer())
+    private val entriesSerializer = ListSerializer(DiaryEntryJson.serializer())
     private val waterSerializer = MapSerializer(String.serializer(), Int.serializer())
-    private val closingsSerializer = MapSerializer(String.serializer(), DayClosing.serializer())
+    private val closingsSerializer = MapSerializer(String.serializer(), DayClosingJson.serializer())
 
     /** Evita que duas gravações ao mesmo tempo sobrescrevam uma à outra. */
     private val mutex = Mutex()
@@ -51,12 +55,13 @@ class DiaryRepository(private val storage: LocalStorage) {
     }
 
     suspend fun addEntries(userId: String, newEntries: List<DiaryEntry>) = mutex.withLock {
-        storage.write(entriesKey(userId), entriesSerializer, loadEntries(userId) + newEntries)
+        val entries = loadEntries(userId) + newEntries
+        storage.write(entriesKey(userId), entriesSerializer, entries.map { it.toJson() })
     }
 
     suspend fun removeEntry(userId: String, entryId: String) = mutex.withLock {
         val entries = loadEntries(userId).filter { it.id != entryId }
-        storage.write(entriesKey(userId), entriesSerializer, entries)
+        storage.write(entriesKey(userId), entriesSerializer, entries.map { it.toJson() })
     }
 
     // ---------- Água (copos de 250 ml por dia) ----------
@@ -85,13 +90,13 @@ class DiaryRepository(private val storage: LocalStorage) {
     /** Salva o fechamento do dia. Se o dia já tinha sido finalizado, substitui. */
     suspend fun saveClosing(userId: String, closing: DayClosing) = mutex.withLock {
         val closings = storage.read(closingsKey(userId), closingsSerializer).orEmpty()
-        storage.write(closingsKey(userId), closingsSerializer, closings + (closing.date.toString() to closing))
+        storage.write(closingsKey(userId), closingsSerializer, closings + (closing.date.toString() to closing.toJson()))
     }
 
     /** Fechamento do dia, ou null se o dia ainda não foi finalizado. */
     suspend fun closingFor(userId: String, date: LocalDate): DayClosing? {
         val closings = storage.read(closingsKey(userId), closingsSerializer) ?: return null
-        return closings[date.toString()]
+        return closings[date.toString()]?.toModel()
     }
 
     // ---------- Chaves ----------
@@ -101,7 +106,8 @@ class DiaryRepository(private val storage: LocalStorage) {
     private fun closingsKey(userId: String) = "fechamentos_$userId"
 
     private suspend fun loadEntries(userId: String): List<DiaryEntry> {
-        return storage.read(entriesKey(userId), entriesSerializer) ?: emptyList()
+        val saved = storage.read(entriesKey(userId), entriesSerializer) ?: return emptyList()
+        return saved.map { it.toModel() }
     }
 
     companion object {

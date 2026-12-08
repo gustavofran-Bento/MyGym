@@ -17,9 +17,9 @@ class FoodCatalogTest {
     @Test
     fun `macros de cada alimento sao validos`() {
         for (food in FoodCatalog.foods) {
-            val m = food.per100g
-            assertTrue("${food.name}: negativo", m.calories >= 0 && m.protein >= 0 && m.carbs >= 0 && m.fat >= 0)
-            assertTrue("${food.name}: macros passam de 100 g", m.protein + m.carbs + m.fat <= 100.0)
+            val macros = food.per100g
+            assertTrue("${food.name}: negativo", macros.calories >= 0 && macros.protein >= 0 && macros.carbs >= 0 && macros.fat >= 0)
+            assertTrue("${food.name}: macros passam de 100 g", macros.protein + macros.carbs + macros.fat <= 100.0)
             assertTrue("${food.name}: porção inválida", food.defaultGrams > 0)
         }
     }

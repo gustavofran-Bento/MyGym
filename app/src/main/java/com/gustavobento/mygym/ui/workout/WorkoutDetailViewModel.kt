@@ -50,6 +50,10 @@ class WorkoutDetailViewModel(
     private val _completedIds = MutableStateFlow<Set<Int>>(emptySet())
     val completedIds: StateFlow<Set<Int>> = _completedIds.asStateFlow()
 
+    /** Nome do treino para o título. Fica null até o treino ser carregado. */
+    private val _title = MutableStateFlow<String?>(null)
+    val title: StateFlow<String?> = _title.asStateFlow()
+
     private val _isSaving = MutableStateFlow(false)
     val isSaving: StateFlow<Boolean> = _isSaving.asStateFlow()
 
@@ -74,6 +78,7 @@ class WorkoutDetailViewModel(
                 userId = user.id
                 // workout(...) devolve Workout?: null quando o id não existe
                 val workout: Workout? = container.workoutRepository.workout(user.id, workoutId)
+                _title.value = workout?.name
                 _state.value = when {
                     workout == null -> UiState.Error("Este treino não existe mais.")
                     workout.isEmpty -> UiState.Empty

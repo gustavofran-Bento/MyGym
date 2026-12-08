@@ -1,6 +1,10 @@
 package com.gustavobento.mygym.data.repository
 
 import com.gustavobento.mygym.data.local.LocalStorage
+import com.gustavobento.mygym.data.local.WorkoutJson
+import com.gustavobento.mygym.data.local.WorkoutLogJson
+import com.gustavobento.mygym.data.local.toJson
+import com.gustavobento.mygym.data.local.toModel
 import com.gustavobento.mygym.data.mock.WorkoutData
 import com.gustavobento.mygym.model.Exercise
 import com.gustavobento.mygym.model.Workout
@@ -16,12 +20,13 @@ import java.time.LocalDate
  */
 class WorkoutRepository(private val storage: LocalStorage) {
 
-    private val workoutsSerializer = ListSerializer(Workout.serializer())
-    private val logsSerializer = ListSerializer(WorkoutLog.serializer())
+    private val workoutsSerializer = ListSerializer(WorkoutJson.serializer())
+    private val logsSerializer = ListSerializer(WorkoutLogJson.serializer())
     private val mutex = Mutex()
 
     suspend fun workouts(userId: String): List<Workout> {
-        return storage.read(workoutsKey(userId), workoutsSerializer) ?: WorkoutData.workouts
+        val saved = storage.read(workoutsKey(userId), workoutsSerializer) ?: return WorkoutData.workouts
+        return saved.map { it.toModel() }
     }
 
     /** Retorna o treino ou null se o id não existir. */
@@ -41,7 +46,7 @@ class WorkoutRepository(private val storage: LocalStorage) {
         val nextId = (workouts.maxOfOrNull { it.id } ?: 0) + 1
         val label = ('A' + workouts.size).toString()
         val workout = Workout(nextId, label, name.trim(), muscleGroup.trim(), emptyList())
-        storage.write(workoutsKey(userId), workoutsSerializer, workouts + workout)
+        storage.write(workoutsKey(userId), workoutsSerializer, (workouts + workout).map { it.toJson() })
         workout
     }
 
@@ -62,14 +67,15 @@ class WorkoutRepository(private val storage: LocalStorage) {
         val exercise = Exercise(nextExerciseId, name.trim(), sets, repetitions, weightKg)
         val updated = workouts[index].copy(exercises = workouts[index].exercises + exercise)
         workouts[index] = updated
-        storage.write(workoutsKey(userId), workoutsSerializer, workouts)
+        storage.write(workoutsKey(userId), workoutsSerializer, workouts.map { it.toJson() })
         updated
     }
 
     // ---------- Histórico ----------
 
     suspend fun saveLog(userId: String, log: WorkoutLog) = mutex.withLock {
-        storage.write(logsKey(userId), logsSerializer, loadLogs(userId) + log)
+        val logs = loadLogs(userId) + log
+        storage.write(logsKey(userId), logsSerializer, logs.map { it.toJson() })
     }
 
     suspend fun logsBetween(userId: String, start: LocalDate, end: LocalDate): List<WorkoutLog> {
@@ -80,6 +86,7 @@ class WorkoutRepository(private val storage: LocalStorage) {
     private fun logsKey(userId: String) = "treinos_$userId"
 
     private suspend fun loadLogs(userId: String): List<WorkoutLog> {
-        return storage.read(logsKey(userId), logsSerializer) ?: emptyList()
+        val saved = storage.read(logsKey(userId), logsSerializer) ?: return emptyList()
+        return saved.map { it.toModel() }
     }
 }

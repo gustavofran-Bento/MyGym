@@ -9,6 +9,12 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
+// Onde o Gradle baixa as bibliotecas do app
+repositories {
+    google()
+    mavenCentral()
+}
+
 android {
     namespace = "com.gustavobento.mygym"
     compileSdk = 36

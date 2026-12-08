@@ -23,7 +23,6 @@ object MgColors {
     val TextDisabled = Color(0xFF6B7482)
 
     // Cores dos macronutrientes
-    val Calories = Color(0xFFFF8A3D)
     val Protein = Color(0xFFFF6B81)
     val Carbs = Color(0xFFFFC940)
     val Fat = Color(0xFF3DD6C6)

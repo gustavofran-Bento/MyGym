@@ -66,8 +66,8 @@ object DayEvaluator {
         return GoalCheck(
             label = "Calorias",
             detail = "${Formatters.integer(consumed)} de ${Formatters.integer(goal)} kcal",
-            isMet = r >= 0.9 && r <= 1.1,
-            isNear = r >= 0.75 && r <= 1.2,
+            isMet = r in 0.9..1.1,
+            isNear = r in 0.75..1.2,
         )
     }
 

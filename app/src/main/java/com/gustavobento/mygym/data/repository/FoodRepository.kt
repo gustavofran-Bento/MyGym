@@ -1,6 +1,9 @@
 package com.gustavobento.mygym.data.repository
 
+import com.gustavobento.mygym.data.local.FoodJson
 import com.gustavobento.mygym.data.local.LocalStorage
+import com.gustavobento.mygym.data.local.toJson
+import com.gustavobento.mygym.data.local.toModel
 import com.gustavobento.mygym.data.mock.FoodCatalog
 import com.gustavobento.mygym.model.Food
 import com.gustavobento.mygym.model.Macros
@@ -18,7 +21,7 @@ import java.util.UUID
  */
 class FoodRepository(private val storage: LocalStorage) {
 
-    private val foodsSerializer = ListSerializer(Food.serializer())
+    private val foodsSerializer = ListSerializer(FoodJson.serializer())
     private val mutex = Mutex()
 
     /** Alimentos do usuário primeiro, depois o catálogo. */
@@ -64,7 +67,8 @@ class FoodRepository(private val storage: LocalStorage) {
             defaultGrams = defaultGrams,
             isCustom = true,
         )
-        storage.write(key(userId), foodsSerializer, listOf(food) + loadCustomFoods(userId))
+        val foods = listOf(food) + loadCustomFoods(userId)
+        storage.write(key(userId), foodsSerializer, foods.map { it.toJson() })
         food
     }
 
@@ -76,6 +80,7 @@ class FoodRepository(private val storage: LocalStorage) {
     private fun key(userId: String) = "alimentos_$userId"
 
     private suspend fun loadCustomFoods(userId: String): List<Food> {
-        return storage.read(key(userId), foodsSerializer) ?: emptyList()
+        val saved = storage.read(key(userId), foodsSerializer) ?: return emptyList()
+        return saved.map { it.toModel() }
     }
 }

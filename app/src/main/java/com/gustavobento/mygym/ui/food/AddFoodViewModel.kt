@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.LocalDate
+import kotlin.time.Duration.Companion.milliseconds
 
 /** Alimento escolhido + quantidade digitada (o cálculo da porção é feito na hora). */
 data class FoodSelection(
@@ -95,7 +96,7 @@ class AddFoodViewModel(
     fun search(immediate: Boolean = true) {
         searchJob?.cancel()
         searchJob = viewModelScope.launch {
-            if (!immediate) delay(SEARCH_DELAY_MS)
+            if (!immediate) delay(SEARCH_DELAY)
             _foods.value = UiState.Loading
             try {
                 val id = userId ?: container.authRepository.currentUser()?.id
@@ -206,7 +207,8 @@ class AddFoodViewModel(
     }
 
     companion object {
-        private const val SEARCH_DELAY_MS = 300L
+        /** Espera o usuário parar de digitar antes de buscar. */
+        private val SEARCH_DELAY = 300.milliseconds
 
         /** 150.0 → "150"; 22.5 → "22,5" (sem separador de milhar, para o campo de texto). */
         fun gramsToText(value: Double): String {

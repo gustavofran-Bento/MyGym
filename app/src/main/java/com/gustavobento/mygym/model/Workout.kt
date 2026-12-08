@@ -1,7 +1,5 @@
 package com.gustavobento.mygym.model
 
-import com.gustavobento.mygym.data.local.LocalDateSerializer
-import kotlinx.serialization.Serializable
 import java.time.LocalDate
 
 /**
@@ -9,7 +7,6 @@ import java.time.LocalDate
  * @property weightKg carga em kg. 0.0 significa exercício com o peso do corpo.
  * @property notes    observação OPCIONAL (String?): pode não existir.
  */
-@Serializable
 data class Exercise(
     val id: Int,
     val name: String,
@@ -30,7 +27,6 @@ data class Exercise(
 }
 
 /** Ficha de treino (ex.: Treino A — Peito + Tríceps). Sem exercícios = treino ainda vazio. */
-@Serializable
 data class Workout(
     val id: Int,
     val label: String,
@@ -53,9 +49,7 @@ data class Workout(
 }
 
 /** Registro de um treino finalizado em uma data. */
-@Serializable
 data class WorkoutLog(
-    @Serializable(with = LocalDateSerializer::class)
     val date: LocalDate,
     val workoutId: Int,
     val completedExercises: Int,
