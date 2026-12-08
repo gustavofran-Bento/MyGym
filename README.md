@@ -142,7 +142,7 @@ Algumas decisões:
 
 ## Testes
 
-São 39 testes de unidade em `app/src/test`: cálculo das metas, validações, senha, finalizar o dia, catálogo de alimentos e a conversão para JSON com kotlinx.serialization.
+São 41 testes de unidade em `app/src/test`: cálculo das metas, validações, senha, finalizar o dia, catálogo de alimentos e a conversão para JSON com kotlinx.serialization.
 
 ## Autor
 
