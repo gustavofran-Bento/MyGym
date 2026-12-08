@@ -179,7 +179,11 @@ data class WorkoutLogJson(
     val workoutId: Int,
     val completedExercises: Int,
     val totalExercises: Int,
+    // Registros antigos não têm este campo: nesse caso a lista começa vazia
+    val completedExerciseIds: List<Int> = emptyList(),
 )
 
-fun WorkoutLog.toJson() = WorkoutLogJson(date.toString(), workoutId, completedExercises, totalExercises)
-fun WorkoutLogJson.toModel() = WorkoutLog(LocalDate.parse(date), workoutId, completedExercises, totalExercises)
+fun WorkoutLog.toJson() =
+    WorkoutLogJson(date.toString(), workoutId, completedExercises, totalExercises, completedExerciseIds)
+fun WorkoutLogJson.toModel() =
+    WorkoutLog(LocalDate.parse(date), workoutId, completedExercises, totalExercises, completedExerciseIds)

@@ -82,6 +82,7 @@ fun WorkoutDetailScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val completedIds by viewModel.completedIds.collectAsStateWithLifecycle()
     val isSaving by viewModel.isSaving.collectAsStateWithLifecycle()
+    val finishedToday by viewModel.finishedToday.collectAsStateWithLifecycle()
     val workoutName by viewModel.title.collectAsStateWithLifecycle()
 
     var showAddExercise by rememberSaveable { mutableStateOf(false) }
@@ -124,10 +125,24 @@ fun WorkoutDetailScreen(
                             .padding(16.dp),
                     ) {
                         inlineMessage?.let { Text(it, color = MgColors.TextSecondary, modifier = Modifier.padding(bottom = 8.dp)) }
+                        if (finishedToday) {
+                            Text(
+                                "✅ Treino já finalizado hoje. Você pode alterar as marcações e salvar de novo.",
+                                color = MgColors.Primary,
+                                style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.padding(bottom = 8.dp),
+                            )
+                        }
+                        val buttonText = when {
+                            finishedToday && done == 0 -> "DESMARCAR TREINO DE HOJE"
+                            finishedToday -> "SALVAR ALTERAÇÕES ($done de $total)"
+                            done == total -> "FINALIZAR TREINO"
+                            else -> "FINALIZAR ($done de $total)"
+                        }
                         PrimaryButton(
-                            text = if (done == total) "FINALIZAR TREINO" else "FINALIZAR ($done de $total)",
+                            text = buttonText,
                             onClick = viewModel::finishWorkout,
-                            enabled = done > 0,
+                            enabled = done > 0 || finishedToday,
                             isLoading = isSaving,
                         )
                     }

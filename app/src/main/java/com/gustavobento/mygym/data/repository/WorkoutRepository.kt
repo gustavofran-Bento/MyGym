@@ -73,9 +73,24 @@ class WorkoutRepository(private val storage: LocalStorage) {
 
     // ---------- Histórico ----------
 
+    /**
+     * Salva o treino do dia. Se esse treino já tinha sido finalizado na mesma data,
+     * o registro antigo é substituído (o treino não é contado duas vezes).
+     */
     suspend fun saveLog(userId: String, log: WorkoutLog) = mutex.withLock {
-        val logs = loadLogs(userId) + log
+        val others = loadLogs(userId).filterNot { it.date == log.date && it.workoutId == log.workoutId }
+        storage.write(logsKey(userId), logsSerializer, (others + log).map { it.toJson() })
+    }
+
+    /** Apaga o registro do treino na data (quando o usuário desmarca tudo). */
+    suspend fun removeLog(userId: String, date: LocalDate, workoutId: Int) = mutex.withLock {
+        val logs = loadLogs(userId).filterNot { it.date == date && it.workoutId == workoutId }
         storage.write(logsKey(userId), logsSerializer, logs.map { it.toJson() })
+    }
+
+    /** Registro do treino na data, ou null se ele ainda não foi finalizado nesse dia. */
+    suspend fun logFor(userId: String, date: LocalDate, workoutId: Int): WorkoutLog? {
+        return loadLogs(userId).find { it.date == date && it.workoutId == workoutId }
     }
 
     suspend fun logsBetween(userId: String, start: LocalDate, end: LocalDate): List<WorkoutLog> {

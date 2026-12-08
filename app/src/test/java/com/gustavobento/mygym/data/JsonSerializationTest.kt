@@ -5,6 +5,7 @@ import com.gustavobento.mygym.data.local.DiaryEntryJson
 import com.gustavobento.mygym.data.local.LocalStorage
 import com.gustavobento.mygym.data.local.MacrosJson
 import com.gustavobento.mygym.data.local.WorkoutJson
+import com.gustavobento.mygym.data.local.WorkoutLogJson
 import com.gustavobento.mygym.data.local.toJson
 import com.gustavobento.mygym.data.local.toModel
 import com.gustavobento.mygym.model.DayClosing
@@ -14,6 +15,7 @@ import com.gustavobento.mygym.model.Exercise
 import com.gustavobento.mygym.model.Macros
 import com.gustavobento.mygym.model.MealType
 import com.gustavobento.mygym.model.Workout
+import com.gustavobento.mygym.model.WorkoutLog
 import kotlinx.serialization.builtins.ListSerializer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -93,5 +95,24 @@ class JsonSerializationTest {
         val macros = json.decodeFromString(MacrosJson.serializer(), text).toModel()
 
         assertEquals(Macros(100.0, 10.0, 5.0, 2.0), macros)
+    }
+
+    @Test
+    fun `treino finalizado guarda quais exercicios foram marcados`() {
+        val log = WorkoutLog(LocalDate.of(2026, 12, 7), 1, 2, 6, listOf(101, 103))
+
+        val text = json.encodeToString(WorkoutLogJson.serializer(), log.toJson())
+
+        assertEquals(log, json.decodeFromString(WorkoutLogJson.serializer(), text).toModel())
+    }
+
+    @Test
+    fun `treino salvo antes da lista de exercicios abre com a lista vazia`() {
+        val text = """{"date":"2026-12-01","workoutId":1,"completedExercises":6,"totalExercises":6}"""
+
+        val log = json.decodeFromString(WorkoutLogJson.serializer(), text).toModel()
+
+        assertTrue(log.completedExerciseIds.isEmpty())
+        assertEquals(6, log.completedExercises)
     }
 }

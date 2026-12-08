@@ -50,6 +50,10 @@ class WorkoutDetailViewModel(
     private val _completedIds = MutableStateFlow<Set<Int>>(emptySet())
     val completedIds: StateFlow<Set<Int>> = _completedIds.asStateFlow()
 
+    /** true quando este treino já foi finalizado hoje (as marcações vêm do registro salvo). */
+    private val _finishedToday = MutableStateFlow(false)
+    val finishedToday: StateFlow<Boolean> = _finishedToday.asStateFlow()
+
     /** Nome do treino para o título. Fica null até o treino ser carregado. */
     private val _title = MutableStateFlow<String?>(null)
     val title: StateFlow<String?> = _title.asStateFlow()
@@ -79,6 +83,11 @@ class WorkoutDetailViewModel(
                 // workout(...) devolve Workout?: null quando o id não existe
                 val workout: Workout? = container.workoutRepository.workout(user.id, workoutId)
                 _title.value = workout?.name
+
+                // Se o treino já foi finalizado hoje, mostra de novo os exercícios marcados
+                val todayLog: WorkoutLog? = container.workoutRepository.logFor(user.id, LocalDate.now(), workoutId)
+                _finishedToday.value = todayLog != null
+                if (todayLog != null) _completedIds.value = todayLog.completedExerciseIds.toSet()
                 _state.value = when {
                     workout == null -> UiState.Error("Este treino não existe mais.")
                     workout.isEmpty -> UiState.Empty
@@ -142,15 +151,25 @@ class WorkoutDetailViewModel(
     fun finishWorkout() {
         val workout = (_state.value as? UiState.Success)?.data ?: return
         val currentUserId = userId ?: return
-        val done = _completedIds.value.size
+        // Só conta exercícios que ainda existem no treino
+        val doneIds = workout.exercises.map { it.id }.filter { it in _completedIds.value }
+        val done = doneIds.size
         val total = workout.exercises.size
-        if (done == 0 || _isSaving.value) return
+        if (_isSaving.value) return
+        if (done == 0 && !_finishedToday.value) return
 
         viewModelScope.launch {
             _isSaving.value = true
             try {
-                container.workoutRepository.saveLog(currentUserId, WorkoutLog(LocalDate.now(), workout.id, done, total))
-                val message = if (done == total) "Treino concluído! 💪 Bom trabalho." else "Treino salvo: $done de $total exercícios."
+                val repository = container.workoutRepository
+                val message = if (done == 0) {
+                    // Já tinha finalizado hoje e desmarcou tudo: apaga o registro
+                    repository.removeLog(currentUserId, LocalDate.now(), workout.id)
+                    "Treino desmarcado de hoje."
+                } else {
+                    repository.saveLog(currentUserId, WorkoutLog(LocalDate.now(), workout.id, done, total, doneIds))
+                    if (done == total) "Treino concluído! 💪 Bom trabalho." else "Treino salvo: $done de $total exercícios."
+                }
                 _events.send(WorkoutDetailEvent.Finished(message))
             } catch (e: CancellationException) {
                 throw e

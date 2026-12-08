@@ -48,10 +48,14 @@ data class Workout(
         get() = exercises.sumOf { it.volumeKg }
 }
 
-/** Registro de um treino finalizado em uma data. */
+/**
+ * Registro de um treino finalizado em uma data.
+ * @property completedExerciseIds quais exercícios foram marcados (para mostrar de novo ao reabrir).
+ */
 data class WorkoutLog(
     val date: LocalDate,
     val workoutId: Int,
     val completedExercises: Int,
     val totalExercises: Int,
+    val completedExerciseIds: List<Int> = emptyList(),
 )
