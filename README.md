@@ -37,10 +37,23 @@ Essa conta existe só dentro do app, no próprio celular/emulador. Não é senha
 | Android Studio | **Otter (2025.2) ou mais novo**. Testei no Android Studio Rabbit 2 (2026.2.2) |
 | Android SDK | **36** (o Android Studio oferece para instalar, se faltar) |
 | Emulador ou celular | Android **8.0 (API 26)** ou mais novo. Testei num emulador Pixel com Android 16 (API 36) |
-| Java | 21. **Não precisa instalar**: o Gradle baixa sozinho na primeira compilação |
-| Internet | Só na primeira vez, para baixar as dependências |
+| Java (JDK) | **17 ou mais novo**. O Android Studio já vem com um JDK embutido e o projeto usa ele. Se o Gradle Sync der erro de Java, veja [Se der erro de Java](#se-der-erro-de-java) |
+| Internet | Na primeira vez, para baixar o Gradle e as dependências |
 
-Versões usadas no build: Gradle 8.14.8, Android Gradle Plugin 8.13.0, Kotlin 2.2.21, Compose BOM 2025.11.00, Navigation 3 1.0.0, Lifecycle 2.10.0 e kotlinx.serialization 1.9.0.
+Versões usadas no build:
+
+| Ferramenta | Versão |
+|---|---|
+| Gradle (wrapper) | **8.13**. O `gradlew` baixa sozinho na primeira vez |
+| Android Gradle Plugin (AGP) | **8.13.0**. Pede Gradle 8.13 ou mais novo e JDK 17 ou mais novo |
+| Kotlin | 2.2.21 |
+| compileSdk / targetSdk | 36 |
+| minSdk | 26 (Android 8.0) |
+| Versão do Java do código | 17 |
+| Compose BOM | 2025.11.00 |
+| Navigation 3 | 1.0.0 |
+| Lifecycle | 2.10.0 |
+| kotlinx.serialization | 1.9.0 |
 
 O projeto **não usa API externa, chave de API nem senha de serviço**, então não precisa criar `secrets.properties` nem nenhum arquivo de configuração. É só clonar e rodar.
 
@@ -51,17 +64,27 @@ O projeto **não usa API externa, chave de API nem senha de serviço**, então n
    git clone https://github.com/gustavofran-Bento/MyGym.git
    ```
 2. Abrir a pasta `MyGym` no Android Studio (**File → Open**).
-3. Esperar o Gradle Sync terminar. Na primeira vez demora alguns minutos porque ele baixa as dependências e o Java 21.
+3. Esperar o Gradle Sync terminar. Na primeira vez demora alguns minutos porque ele baixa o Gradle 8.13 e as dependências.
 4. Se o Android Studio pedir para instalar o **Android SDK 36**, aceitar.
 5. Escolher um emulador (Android 8.0 ou mais novo), conferir se ao lado do botão **Run ▶** está selecionada a configuração **`app`** e clicar em **Run ▶**.
 
 Se o Android Studio sugerir atualizar o Android Gradle Plugin ("AGP Upgrade Assistant"), **não é preciso**: o projeto foi testado com as versões acima.
 
+### Se der erro de Java
+
+O Gradle **não baixa o Java sozinho**. Ele usa o JDK configurado no Android Studio, que precisa ser o 17 ou mais novo. Se o Gradle Sync reclamar do Java (por exemplo, "requires Java 17" ou "Invalid Gradle JDK configuration"):
+
+1. Abrir as configurações: **Android Studio → Settings** no Mac, ou **File → Settings** no Windows/Linux.
+2. Ir em **Build, Execution, Deployment → Build Tools → Gradle**.
+3. Em **Gradle JDK**, escolher o JDK embutido do Android Studio (aparece como **jbr-21** ou **Embedded JDK**).
+4. Se não aparecer nenhum JDK 17 ou mais novo na lista, escolher **Download JDK...**, selecionar a versão **21** (ou 17) e confirmar.
+5. Clicar em **OK** e depois em **File → Sync Project with Gradle Files**.
+
 ### Pelo terminal (opcional)
 
-O jeito mais simples é pelo Android Studio, que já traz o Java e configura o SDK sozinho. Para compilar pelo terminal também precisa de:
+O jeito mais simples é pelo Android Studio, que já traz o JDK e configura o SDK. Para compilar pelo terminal também precisa de:
 
-- um **Java 17 ou mais novo** instalado (só para iniciar o Gradle; o Java 21 do build ele baixa sozinho);
+- um **JDK 17 ou mais novo** instalado e configurado na variável `JAVA_HOME` (o Gradle não instala o Java);
 - o caminho do Android SDK: abrir o projeto uma vez no Android Studio (ele cria o arquivo `local.properties`) **ou** definir a variável de ambiente `ANDROID_HOME`.
 
 Na pasta do projeto:
@@ -106,7 +129,7 @@ O `local.properties` é gerado em cada computador e **não vai para o GitHub** (
 | Nomenclatura | Código em inglês e em camelCase (variáveis, funções e classes), sem misturar com português. Os arquivos de `res` estão em snake_case (`ic_add.xml`, `data_extraction_rules.xml`...). Só os textos que aparecem na tela e os comentários estão em português |
 | Camadas separadas | Os modelos do domínio (`model/`) não dependem de nada do Android nem do JSON. O JSON fica só na camada de dados (`data/local/JsonModels.kt`), com funções `toJson()` e `toModel()` para converter. As telas só falam com o ViewModel, e o ViewModel com os repositórios |
 | Passar o mínimo de dados entre as telas | A tela de detalhe recebe só o **id** do treino e a de adicionar alimento recebe só a **data** e a **refeição**. Cada tela busca o resto no repositório |
-| Avisos do Android Studio | Rodei o **Code → Inspect Code** no projeto inteiro: **0 erros e 0 avisos de código**. Os únicos avisos que aparecem são de "existe versão mais nova" das bibliotecas e do Android Gradle Plugin: mantive versões estáveis e testadas de propósito, porque as mais novas exigem o Android Studio mais recente e o projeto poderia não abrir em versões um pouco mais antigas |
+| Avisos do Android Studio | Rodei o **Code → Inspect Code** no projeto inteiro: **0 erros e 0 avisos de código**. Os únicos avisos que aparecem são de "existe versão mais nova" das bibliotecas, do Gradle e do Android Gradle Plugin: mantive versões estáveis e testadas de propósito, porque as mais novas exigem o Android Studio mais recente e o projeto poderia não abrir em versões um pouco mais antigas |
 
 ## Bibliotecas usadas
 

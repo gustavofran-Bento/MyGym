@@ -11,10 +11,6 @@ pluginManagement {
         gradlePluginPortal()
     }
 }
-plugins {
-    // Permite ao Gradle baixar sozinho o Java certo (usado pelo gradle-daemon-jvm.properties)
-    id("org.gradle.toolchains.foojay-resolver-convention") version "0.10.0"
-}
 
 rootProject.name = "MyGym"
 include(":app")
